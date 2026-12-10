@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.nio.file.Files;
+import java.util.Arrays;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.maven.shared.model.fileset.FileSet;
@@ -58,6 +59,50 @@ class FileSetUtilsTest {
         String[] included = fileSetManager.getIncludedFiles(set);
 
         assertEquals(1, included.length);
+    }
+
+    @Test
+    void defaultExcludesSkipVcsIgnoreFiles() throws Exception {
+        File directory = new File(testDirectory, "testDefaultExcludesSkipVcsIgnoreFiles");
+        Files.createDirectories(directory.toPath());
+        Files.write(new File(directory, "included.txt").toPath(), new byte[] {1});
+        File sub = new File(directory, "sub");
+        Files.createDirectories(sub.toPath());
+        Files.write(new File(sub, ".gitignore").toPath(), new byte[] {1});
+        Files.write(new File(sub, ".cvsignore").toPath(), new byte[] {1});
+
+        FileSet set = new FileSet();
+        set.setDirectory(directory.getPath());
+
+        FileSetManager fileSetManager = new FileSetManager();
+
+        assertEquals(Arrays.asList("included.txt"), Arrays.asList(fileSetManager.getIncludedFiles(set)));
+        assertTrue(Arrays.asList(fileSetManager.getExcludedFiles(set)).contains("sub" + File.separator + ".gitignore"));
+
+        set.setUseDefaultExcludes(false);
+        assertEquals(3, fileSetManager.getIncludedFiles(set).length);
+    }
+
+    @Test
+    void deleteKeepsVcsIgnoreFilesWithDefaultExcludes() throws Exception {
+        File directory = new File(testDirectory, "testDeleteKeepsVcsIgnoreFiles");
+        Files.createDirectories(directory.toPath());
+        Files.write(new File(directory, "included.txt").toPath(), new byte[] {1});
+        File sub = new File(directory, "sub");
+        Files.createDirectories(sub.toPath());
+        File gitignore = new File(sub, ".gitignore");
+        File cvsignore = new File(sub, ".cvsignore");
+        Files.write(gitignore.toPath(), new byte[] {1});
+        Files.write(cvsignore.toPath(), new byte[] {1});
+
+        FileSet set = new FileSet();
+        set.setDirectory(directory.getPath());
+
+        new FileSetManager().delete(set);
+
+        assertTrue(gitignore.exists(), ".gitignore must survive delete with default excludes");
+        assertTrue(cvsignore.exists(), ".cvsignore must survive delete with default excludes");
+        assertFalse(new File(directory, "included.txt").exists());
     }
 
     @Test
