@@ -469,12 +469,15 @@ public class FileSetManager {
             scanner.setIncludes(includesArray);
         }
 
-        if (excludesArray.length > 0) {
-            scanner.setExcludes(excludesArray);
-        }
-
         if (fileSet.isUseDefaultExcludes()) {
+            // plexus-utils 4.1.0 dropped .gitignore and .cvsignore from the default excludes; keep them excluded
+            List<String> excludes = new ArrayList<>(Arrays.asList(excludesArray));
+            excludes.add("**/.gitignore");
+            excludes.add("**/.cvsignore");
+            scanner.setExcludes(excludes.toArray(new String[0]));
             scanner.addDefaultExcludes();
+        } else if (excludesArray.length > 0) {
+            scanner.setExcludes(excludesArray);
         }
 
         scanner.setBasedir(basedir);
