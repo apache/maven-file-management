@@ -65,11 +65,11 @@ class FileSetUtilsTest {
     void defaultExcludesSkipVcsIgnoreFiles() throws Exception {
         File directory = new File(testDirectory, "testDefaultExcludesSkipVcsIgnoreFiles");
         Files.createDirectories(directory.toPath());
-        Files.write(new File(directory, "included.txt").toPath(), new byte[] {1});
+        Files.write(directory.toPath().resolve("included.txt"), new byte[] {1});
         File sub = new File(directory, "sub");
         Files.createDirectories(sub.toPath());
-        Files.write(new File(sub, ".gitignore").toPath(), new byte[] {1});
-        Files.write(new File(sub, ".cvsignore").toPath(), new byte[] {1});
+        Files.write(sub.toPath().resolve(".gitignore"), new byte[] {1});
+        Files.write(sub.toPath().resolve(".cvsignore"), new byte[] {1});
 
         FileSet set = new FileSet();
         set.setDirectory(directory.getPath());
@@ -87,7 +87,7 @@ class FileSetUtilsTest {
     void deleteKeepsVcsIgnoreFilesWithDefaultExcludes() throws Exception {
         File directory = new File(testDirectory, "testDeleteKeepsVcsIgnoreFiles");
         Files.createDirectories(directory.toPath());
-        Files.write(new File(directory, "included.txt").toPath(), new byte[] {1});
+        Files.write(directory.toPath().resolve("included.txt"), new byte[] {1});
         File sub = new File(directory, "sub");
         Files.createDirectories(sub.toPath());
         File gitignore = new File(sub, ".gitignore");
